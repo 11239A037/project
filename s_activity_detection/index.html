@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VigilantAI - Security Core</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- TensorFlow.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+</head>
+<body data-theme="cyberpunk" class="theme-transition text-foreground bg-background">
+
+<!-- System Loader -->
+<div id="systemLoader" class="loader-overlay d-none flex-column justify-content-center align-items-center">
+    <div class="spinner-core position-relative mb-4">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring inner"></div>
+        <i class="fa-solid fa-crosshairs text-primary fs-1 position-absolute top-50 start-50 translate-middle blink"></i>
+    </div>
+    <h2 class="view-title text-primary tracking-in-expand fw-bold mb-2">VIGILANT CORE OS</h2>
+    <p class="text-muted font-monospace small mb-4 loader-text">BOOTING NEURAL NETWORKS...</p>
+    <div class="progress custom-progress w-25 bg-background shadow-sm border border-accent-subtle" style="height: 6px;">
+        <div class="progress-bar custom-progress-bar" role="progressbar" style="width: 100%"></div>
+    </div>
+</div>
+
+<!-- Startup Landing Page -->
+<div id="landingView" class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center bg-background text-foreground z-3" style="font-family: var(--font-body);">
+    <i class="fa-solid fa-shield-halved text-primary display-1 mb-4" style="filter: drop-shadow(0 0 20px rgba(var(--primary-rgb), 0.5)); transform: scale(1.5);"></i>
+    <h1 class="display-3 fw-bold mb-3 tracking-in-expand mt-4" style="font-family: var(--font-heading); letter-spacing: -2px;">VIGILANT<span class="text-primary">OS</span></h1>
+    <p class="text-muted fs-5 mb-5 text-center px-4" style="max-width: 600px; line-height: 1.6;">Enterprise-grade neural networks powering real-time threat detection directly on your device. 100% private, offline-capable, highly scalable.</p>
+    
+    <div class="d-flex gap-5 mb-5">
+        <div class="text-center"><i class="fa-solid fa-server d-block text-primary fs-3 mb-2"></i><span class="small fw-bold text-muted">ZERO SERVER</span></div>
+        <div class="text-center"><i class="fa-solid fa-bolt d-block text-warning fs-3 mb-2"></i><span class="small fw-bold text-muted">REAL-TIME AI</span></div>
+        <div class="text-center"><i class="fa-solid fa-users-viewfinder d-block text-danger fs-3 mb-2"></i><span class="small fw-bold text-muted">CROWD TRACK</span></div>
+    </div>
+    
+    <button id="launchAppBtn" class="btn btn-lg px-5 py-3 fw-bold shadow-lg rounded-pill fs-5 action-btn" style="border-width: 2px;">
+        <i class="fa-solid fa-power-off me-2"></i> INITIALIZE SYSTEM
+    </button>
+</div>
+
+<div class="app-layout d-none" id="mainAppLayout">
+    <!-- Sidebar -->
+    <aside class="sidebar d-flex flex-column border-end border-accent-subtle shadow-sm">
+        <div class="sidebar-brand p-4 border-bottom border-accent-subtle">
+            <a href="#" class="brand-title fs-4 text-decoration-none d-flex align-items-center">
+                <i class="fa-solid fa-shield-halved text-danger me-3 fs-3"></i> 
+                <span>VIGILANT<span class="text-primary">OS</span></span>
+            </a>
+        </div>
+        <div class="sidebar-nav flex-grow-1 p-3 mt-2">
+            <ul class="nav flex-column gap-2">
+                <li class="nav-item mb-1">
+                    <p class="text-muted small fw-bold mb-2 px-2 ms-1">MAIN MENU</p>
+                    <button class="nav-link active rounded border-0 text-start w-100" id="navDashboardBtn">
+                        <i class="fa-solid fa-desktop me-3"></i> Surveillance Hub
+                    </button>
+                </li>
+                <li class="nav-item mb-1">
+                    <button class="nav-link rounded border-0 text-start w-100" id="navLogsBtn">
+                        <i class="fa-solid fa-clipboard-list me-3"></i> Incident Logs
+                    </button>
+                </li>
+                <li class="nav-item mb-3">
+                    <button class="nav-link rounded border-0 text-start w-100" id="navStorageBtn">
+                        <i class="fa-solid fa-photo-film me-3"></i> Evidence Storage
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <p class="text-muted small fw-bold mb-2 px-2 ms-1">SYSTEM</p>
+                    <button class="nav-link rounded border-0 text-start w-100" id="navSettingsBtn">
+                        <i class="fa-solid fa-sliders me-3"></i> System Settings
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="sidebar-footer p-3 border-top border-accent-subtle text-center">
+            <span class="badge status-badge p-2 w-100 rounded shadow-sm" id="statusBadge">
+                <i class="fa-solid fa-spinner fa-spin"></i> SYS_LOADING
+            </span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content d-flex flex-column h-100 overflow-hidden">
+        
+        <!-- ========================================== -->
+        <!-- DASHBOARD VIEW -->
+        <!-- ========================================== -->
+        <div id="dashboardView" class="view-section container-fluid p-4 h-100 overflow-auto">
+            <div class="d-flex justify-content-between align-items-end mb-4 header-section">
+                <div>
+                    <h2 class="view-title fw-bold mb-0">Surveillance Hub</h2>
+                    <p class="text-muted small mb-0 font-monospace">LIVE_MONITOR_ACTIVE_01</p>
+                </div>
+            </div>
+
+            <!-- DASHBOARD STATS ROW -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card custom-card hover-lift border-0 p-3 d-flex flex-row align-items-center gap-3">
+                        <div class="stat-icon-box bg-primary bg-opacity-10 text-primary rounded-3 d-flex justify-content-center align-items-center shrink-0" style="width: 48px; height: 48px; min-width: 48px;">
+                            <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-muted small fw-bold mb-0 text-truncate">SYSTEM UPTIME</p>
+                            <h4 class="fw-bold mb-0 font-monospace text-truncate" id="statUptime">00:00:00</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card custom-card hover-lift border-0 p-3 d-flex flex-row align-items-center gap-3">
+                        <div class="stat-icon-box bg-success bg-opacity-10 text-success rounded-3 d-flex justify-content-center align-items-center shrink-0" style="width: 48px; height: 48px; min-width: 48px;">
+                            <i class="fa-solid fa-microchip fs-4"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-muted small fw-bold mb-0 text-truncate">FRAMES SCANNED</p>
+                            <h4 class="fw-bold mb-0 font-monospace text-truncate" id="statFrames">0</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card custom-card hover-lift border-0 p-3 d-flex flex-row align-items-center gap-3">
+                        <div class="stat-icon-box bg-danger bg-opacity-10 text-danger rounded-3 d-flex justify-content-center align-items-center shrink-0" style="width: 48px; height: 48px; min-width: 48px;">
+                            <i class="fa-solid fa-triangle-exclamation fs-4"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-muted small fw-bold mb-0 text-truncate">THREAT ALERTS</p>
+                            <h4 class="fw-bold mb-0 font-monospace text-truncate" id="statThreats">0</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card custom-card hover-lift border-0 p-3 d-flex flex-row align-items-center gap-3">
+                        <div class="stat-icon-box bg-warning bg-opacity-10 text-warning rounded-3 d-flex justify-content-center align-items-center shrink-0" style="width: 48px; height: 48px; min-width: 48px;">
+                            <i class="fa-solid fa-bolt fs-4"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-muted small fw-bold mb-0 text-truncate">ENGINE LOAD</p>
+                            <h4 class="fw-bold mb-0 font-monospace text-truncate" id="statHealth">OPTIMAL</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Width Video Feed -->
+            <div class="row g-4 h-100-custom">
+                <div class="col-12 h-100 d-flex flex-column">
+                    <div class="card custom-card flex-grow-1 border-0 h-100 position-relative shadow-sm overflow-hidden">
+                        <div class="card-header border-bottom border-accent-subtle d-flex justify-content-between align-items-center py-3">
+                            <h5 class="mb-0 fw-bold header-title text-primary"><i class="fa-solid fa-video me-2 blink"></i> LIVE OPTIC LINK</h5>
+                            <span class="badge info-badge fs-6 rounded px-3 py-2 border border-primary"><i class="fa-solid fa-users me-2"></i> TRACKING: <span id="peopleCountBadge">0</span></span>
+                        </div>
+
+                        <div class="card-body p-0 position-relative overflow-hidden video-bg d-flex justify-content-center align-items-center w-100 h-100" id="videoContainer">
+                            <div class="scanner-beam"></div>
+                            <video id="webcam" autoplay playsinline muted style="display:none;"></video>
+                            <canvas id="detectionCanvas" class="w-100 h-100 object-fit-contain"></canvas>
+
+                            <div id="videoOverlayAlert" class="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center d-none alert-overlay">
+                                <div class="threat-box px-5 py-3 rounded shadow-lg">
+                                    <h1 class="display-3 fw-bold mb-0 text-white"><i class="fa-solid fa-triangle-exclamation me-3"></i>THREAT DETECTED</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- INCIDENT LOGS VIEW (New) -->
+        <!-- ========================================== -->
+        <div id="logsView" class="view-section container-fluid p-4 h-100 overflow-hidden d-none d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-end mb-4 header-section">
+                <div>
+                    <h2 class="view-title fw-bold mb-0">Incident Logs</h2>
+                    <p class="text-muted small mb-0 font-monospace">GLOBAL_THREAT_HISTORY</p>
+                </div>
+                <button class="btn btn-sm action-btn rounded shadow-sm px-4 py-2" id="clearLogBtn">
+                    <i class="fa-solid fa-trash-can me-2"></i> PURGE LOGS
+                </button>
+            </div>
+            
+            <div class="card custom-card border-0 flex-grow-1 shadow-sm d-flex flex-column overflow-hidden">
+                <div class="card-body p-0 alert-log-container overflow-auto custom-scrollbar flex-grow-1 p-3" id="alertLog">
+                    <div class="text-muted text-center mt-5 p-4 rounded bg-muted fw-bold border border-accent-subtle">
+                        NO INCIDENTS RECORDED YET. SYSTEM SECURE.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- EVIDENCE STORAGE VIEW (New) -->
+        <!-- ========================================== -->
+        <div id="storageView" class="view-section container-fluid p-4 h-100 overflow-auto d-none">
+            <div class="d-flex justify-content-between align-items-end mb-4 header-section">
+                <div>
+                    <h2 class="view-title fw-bold mb-0">Evidence Storage</h2>
+                    <p class="text-muted small mb-0 font-monospace">LOCAL_IMAGE_ARCHIVES</p>
+                </div>
+                <button class="btn btn-sm text-primary border border-primary bg-background rounded shadow-sm px-4 py-2 fw-bold" id="refreshGalleryBtn">
+                    <i class="fa-solid fa-rotate-right me-2"></i> SYNC DISK
+                </button>
+            </div>
+
+            <div id="galleryEmptyState" class="text-center p-5 mt-5">
+                <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold text-muted">No Evidence Linked</h4>
+                <p class="text-muted">You must select a Save Directory in the Settings tab, and threats must be detected before images appear here.</p>
+                <button class="btn action-btn mt-3 px-4 py-2 fw-bold rounded shadow-sm" onclick="document.getElementById('navSettingsBtn').click()">Go to Settings</button>
+            </div>
+
+            <!-- CSS Grid for Images -->
+            <div id="galleryGrid" class="gallery-grid d-none"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SETTINGS VIEW -->
+        <!-- ========================================== -->
+        <div id="settingsView" class="view-section container-fluid p-4 h-100 overflow-auto d-none">
+            <div class="d-flex justify-content-between align-items-end mb-4 header-section">
+                <div>
+                    <h2 class="view-title fw-bold mb-0">System Preferences</h2>
+                    <p class="text-muted small mb-0 font-monospace">SYS_CONFIG_OVERRIDE</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Theme Selection -->
+                <div class="col-12">
+                    <div class="card custom-card border-0 shadow-sm mb-4">
+                        <div class="card-header border-bottom border-accent-subtle py-3">
+                            <h5 class="mb-0 fw-bold header-title"><i class="fa-solid fa-palette text-primary me-2"></i> Interface Theme</h5>
+                        </div>
+                        <div class="card-body p-4 d-flex gap-3 flex-wrap">
+                            <button class="btn theme-btn active px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="cyberpunk">
+                                <i class="fa-solid fa-building-shield fs-3 mb-2"></i>
+                                <span class="fw-bold">Obsidian Dark</span>
+                            </button>
+                            <button class="btn theme-btn px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="light">
+                                <i class="fa-solid fa-sun fs-3 mb-2"></i>
+                                <span class="fw-bold">Corporate Light</span>
+                            </button>
+                            <button class="btn theme-btn px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="matrix">
+                                <i class="fa-solid fa-moon fs-3 mb-2"></i>
+                                <span class="fw-bold">Midnight Navy</span>
+                            </button>
+                            <button class="btn theme-btn px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="synthwave">
+                                <i class="fa-solid fa-chess-board fs-3 mb-2"></i>
+                                <span class="fw-bold">Slate Monochrome</span>
+                            </button>
+                            <button class="btn theme-btn px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="solarized">
+                                <i class="fa-solid fa-eye fs-3 mb-2"></i>
+                                <span class="fw-bold">High Contrast</span>
+                            </button>
+                            <button class="btn theme-btn px-4 py-3 rounded border-0 d-flex flex-column align-items-center flex-grow-1 shadow-sm hover-lift" data-set-theme="bloodmoon">
+                                <i class="fa-solid fa-shield-virus fs-3 mb-2"></i>
+                                <span class="fw-bold">Crimson Secure</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Source & Engine Config -->
+                <div class="col-12 col-xl-8">
+                    <div class="card custom-card border-0 shadow-sm mb-4">
+                        <div class="card-header border-bottom border-accent-subtle py-3">
+                            <h5 class="mb-0 fw-bold header-title"><i class="fa-solid fa-server text-primary me-2"></i> Data Source & Engine Configuration</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted small"><i class="fa-solid fa-video me-1"></i> VIDEO SOURCE</label>
+                                    <select class="form-select custom-select bg-background text-foreground border-accent-subtle shadow-none mb-3" id="dataSourceSelect">
+                                        <option value="webcam">Live Webcam (Default)</option>
+                                        <option value="file">Pre-Recorded Video Archive (.MP4)</option>
+                                    </select>
+                                    
+                                    <div id="fileUploadContainer" class="d-none mt-3 p-3 border border-accent-subtle rounded bg-background">
+                                        <label class="form-label text-muted fw-bold small"><i class="fa-solid fa-upload me-1"></i> SELECT MEDIA FILE</label>
+                                        <input class="form-control form-control-sm custom-file-input bg-background text-foreground border-accent-subtle mt-1" type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted small"><i class="fa-solid fa-stopwatch me-1"></i> SCANNING FREQUENCY</label>
+                                    <select class="form-select custom-select bg-background text-foreground border-accent-subtle shadow-none" id="scanIntervalSelect">
+                                        <option value="1">Continuous Real-time (Intensive)</option>
+                                        <option value="250">Medium - Every 250ms</option>
+                                        <option value="500">Balanced - Every 500ms</option>
+                                        <option value="1000">Slow - Every 1000ms</option>
+                                        <option value="3000">Eco - Every 3000ms (3.0s)</option>
+                                    </select>
+                                    <p class="text-muted small mt-3">Adjust frequency to conserve hardware performance during long archival scanning sessions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Neural Net -->
+                    <div class="card custom-card border-0 shadow-sm">
+                        <div class="card-header border-bottom border-accent-subtle py-3">
+                            <h5 class="mb-0 fw-bold header-title"><i class="fa-solid fa-brain text-primary me-2"></i> Neural Net Certainty (<span id="confValue">0.5</span>)</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <p class="text-muted mb-4 small fw-bold">Configure the confidence threshold required before an entity is officially recorded by the system.</p>
+                            <input type="range" class="form-range custom-range w-100" id="confidenceRange" min="0.1" max="0.9" step="0.1" value="0.5">
+                            <div class="d-flex justify-content-between text-muted small mt-2 fw-bold">
+                                <span>High Sensitivity (0.1)</span>
+                                <span>Strict Verification (0.9)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-4">
+                    <div class="card custom-card border-0 shadow-sm mb-4">
+                        <div class="card-header border-bottom border-accent-subtle py-3">
+                            <h5 class="mb-0 fw-bold header-title"><i class="fa-solid fa-hard-drive text-primary me-2"></i> Evidence Archival</h5>
+                        </div>
+                        <div class="card-body p-4 text-center">
+                            <i class="fa-solid fa-server fs-1 text-primary mb-3 mt-2"></i>
+                            <p class="text-muted small mb-4 fw-bold">Link a local directory to securely write threat evidence directly to disk. This powers the Evidence Storage gallery.</p>
+                            <button class="btn action-btn w-100 py-3 fw-bold rounded shadow-sm hover-lift" id="selectDirBtn">
+                                <i class="fa-solid fa-folder-open me-2 text-primary"></i> CONFIGURE HARD DRIVE
+                            </button>
+                            <div id="saveDirName" class="text-success small fw-bold mt-3 p-2 bg-success bg-opacity-10 rounded d-none border border-success border-opacity-25"><i class="fa-solid fa-check me-1"></i> Mounted: <span id="dirNameSpan"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="card custom-card border-0 shadow-sm">
+                        <div class="card-header border-bottom border-accent-subtle py-3">
+                            <h5 class="mb-0 fw-bold header-title"><i class="fa-solid fa-toggle-on text-primary me-2"></i> Response Modules</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column gap-3">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="toggleWeapons" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer m-0 flex-grow-1" for="toggleWeapons">Weapon Identification</label>
+                                </div>
+                                <hr class="border-accent-subtle my-1 opacity-25">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="toggleCombat" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer m-0 flex-grow-1" for="toggleCombat">Violence / Altercations</label>
+                                </div>
+                                <hr class="border-accent-subtle my-1 opacity-25">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="toggleRunning" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer m-0 flex-grow-1" for="toggleRunning">High-Speed Running</label>
+                                </div>
+                                <hr class="border-accent-subtle my-1 opacity-25">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="toggleFalling" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer m-0 flex-grow-1" for="toggleFalling">Fall / Collapse Detection</label>
+                                </div>
+                                <hr class="border-accent-subtle my-1 opacity-25">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="toggleLoiter" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer m-0 flex-grow-1" for="toggleLoiter">Excessive Loitering</label>
+                                </div>
+                                <hr class="border-accent-subtle my-1">
+                                <div class="form-check form-switch custom-switch d-flex align-items-center p-0">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="audioToggle" checked>
+                                    <label class="form-check-label fw-bold cursor-pointer text-warning m-0 flex-grow-1" for="audioToggle"><i class="fa-solid fa-bell me-2"></i> Acoustic Alarms</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Evidence Lightbox Modal -->
+<div class="modal fade" id="evidenceModal" tabindex="-1" aria-hidden="true" style="backdrop-filter: blur(10px);">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content custom-card border-0 shadow-lg overflow-hidden bg-background">
+            <div class="modal-header border-bottom border-accent-subtle py-3">
+                <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-magnifying-glass me-2"></i> THREAT EVIDENCE <span id="modalTimestamp" class="text-muted ms-3 fs-6 font-monospace"></span></h5>
+                <button type="button" class="btn-close" style="filter: invert(1) grayscale(100%) brightness(200%);" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 position-relative bg-black d-flex justify-content-center align-items-center" style="min-height: 50vh;">
+                <img id="modalEvidenceImg" src="" class="img-fluid w-100 object-fit-contain" style="max-height: 75vh;" alt="Evidence">
+            </div>
+            <div class="modal-footer border-top border-accent-subtle bg-surface">
+                <a id="modalDownloadBtn" href="#" download="evidence.jpg" class="btn action-btn text-primary border-primary fw-bold px-4 hover-lift"><i class="fa-solid fa-download me-2"></i> EXPORT SECURELY</a>
+                <button type="button" class="btn btn-outline-secondary fw-bold px-4 hover-lift" data-bs-dismiss="modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
